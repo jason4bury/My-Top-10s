@@ -1,0 +1,21 @@
+{
+  "AppName": "My Top 10s",
+  "EntryScript": "src\\My-Top-10s.ps1",
+  "Icon": "assets\\My-Top-10s.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for keeping top ten song lists linked to your music files",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "My-Top-10s.ps1": "src\\My-Top-10s.ps1",
+      "New-MyTop10sShortcut.ps1": "src\\New-MyTop10sShortcut.ps1",
+      "My Top 10s.cmd": "release\\My Top 10s.cmd",
+      "assets\\My-Top-10s.ico": "assets\\My-Top-10s.ico",
+      "assets\\My-Top-10s.png": "assets\\My-Top-10s.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-MyTop10sShortcut.ps1"
+  }
+}
