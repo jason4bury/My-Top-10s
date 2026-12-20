@@ -1219,7 +1219,7 @@ Click a song, then use the buttons under the list: Move up and Move down, Edit, 
 
 PLAYING
 The play button on each song plays just that song. Play plays the list from number 1 to number 10. Countdown plays it from number 10 down to number 1, like a chart show, with the number showing in the player. Songs with no file are skipped.
-The player at the bottom shows what's playing, with Previous, Play/Pause, Stop and Next, and a bar you can drag to move through the song. The volume slider beside them sets how loud it plays (it's remembered for next time); the speaker button turns the sound off and back on. Space plays or pauses when you aren't typing in a box.
+The player at the bottom shows what's playing, with Previous, Play/Pause, Stop and Next (after a single song, they play the song above or below it; with nothing playing, Next starts the list), and a bar you can drag to move through the song. The volume slider beside them sets how loud it plays (it's remembered for next time); the speaker button turns the sound off and back on. Space plays or pauses when you aren't typing in a box.
 Songs are played by Windows itself, so anything Windows can play works: MP3, M4A, WMA, WAV, FLAC and AAC.
 
 FIND MY SONGS
@@ -2545,6 +2545,7 @@ function Update-ListHeader {
     foreach ($b in $ui.BtnPicture, $ui.BtnPrint) { $b.IsEnabled = $l.Songs.Count -gt 0 }
     Update-SongButtons
     Update-Counts
+    if (-not $script:Queue) { Update-PlayerButtons }
 }
 
 function Update-SongButtons {
@@ -2819,6 +2820,28 @@ function Stop-Player {
     }
 }
 
+function Step-Song([int]$By) {
+    <# Previous / Next. In Play or Countdown: the song before or after in that order. After a single song:
+       the song above or below it in the list. With nothing playing: starts the list (Next) or the last song (Previous). #>
+    if ($script:Queue -and $script:QueueMode -ne 'One') {
+        $to = $script:QueuePos + $By
+        if ($to -lt 0) { $to = 0 }
+        if ($to -ge $script:Queue.Count) { Set-Status 'That was the last song.'; return }
+        Start-QueueItem $to; return
+    }
+    $list = if ($script:Queue) { $script:QueueList } else { $script:Current }
+    if (-not $list) { return }
+    $songs = @($list.Songs | Where-Object { $_.CanPlay })
+    if (-not $songs.Count) { return }
+    $at = if ($script:Queue) { $script:Queue[$script:QueuePos] } else { $script:UI.LstSongs.SelectedItem }
+    $i = if ($at) { [array]::IndexOf($songs, $at) } else { -1 }
+    if ($i -lt 0) { $j = if ($By -gt 0) { 0 } else { $songs.Count - 1 } } else { $j = $i + $By }
+    if ($j -lt 0 -or $j -ge $songs.Count) { Set-Status $(if ($By -gt 0) { 'That was the last song in the list.' } else { 'That was the first song in the list.' }); return }
+    if ($list -ne $script:Current) { Show-TopList $list }
+    $script:UI.LstSongs.SelectedItem = $songs[$j]
+    Start-Queue 'One' $songs[$j]
+}
+
 function Switch-Pause {
     if (-not $script:Queue) { if ($script:Current) { Start-Queue 'Top' }; return }
     if ($script:Paused) { $script:Player.Play(); $script:Paused = $false } else { $script:Player.Pause(); $script:Paused = $true }
@@ -2830,8 +2853,15 @@ function Update-PlayerButtons {
     $on = [bool]$script:Queue
     $ui.BtnPlayPause.Content = if ($on -and -not $script:Paused) { [string][char]0xE769 } else { [string][char]0xE768 }
     $ui.BtnStop.IsEnabled = $on
-    $ui.BtnPrev.IsEnabled = $on -and $script:QueuePos -gt 0
-    $ui.BtnNext.IsEnabled = $on -and $script:QueuePos -lt $script:Queue.Count - 1
+    $list = if ($on) { $script:QueueList } else { $script:Current }
+    $songs = if ($list) { @($list.Songs | Where-Object { $_.CanPlay }) } else { @() }
+    $prev = $next = $songs.Count -gt 0
+    if ($on -and $script:QueueMode -ne 'One') { $prev = $script:QueuePos -gt 0; $next = $script:QueuePos -lt $script:Queue.Count - 1 }
+    elseif ($on) { $i = [array]::IndexOf($songs, $script:Queue[$script:QueuePos]); $prev = $i -gt 0; $next = $i -ge 0 -and $i -lt $songs.Count - 1 }
+    $ui.BtnPrev.IsEnabled = [bool]$prev
+    $ui.BtnNext.IsEnabled = [bool]$next
+    $ui.BtnPrev.ToolTip = if ($prev) { 'Previous song' } elseif ($songs.Count) { 'This is the first song' } else { 'No song in this list has a file to play' }
+    $ui.BtnNext.ToolTip = if ($next) { 'Next song' } elseif ($songs.Count) { 'This is the last song' } else { 'No song in this list has a file to play' }
     $ui.BtnPlayPause.IsEnabled = $on -or ($script:Current -and @($script:Current.Songs | Where-Object { $_.CanPlay }).Count)
 }
 
@@ -3238,8 +3268,8 @@ try {
         })
     $ui.BtnPlayPause.Add_Click({ Invoke-Safely { Switch-Pause } })
     $ui.BtnStop.Add_Click({ Stop-Player })
-    $ui.BtnPrev.Add_Click({ Invoke-Safely { if ($script:Queue) { Start-QueueItem ([Math]::Max(0, $script:QueuePos - 1)) } } })
-    $ui.BtnNext.Add_Click({ Invoke-Safely { if ($script:Queue) { Start-QueueItem ($script:QueuePos + 1) } } })
+    $ui.BtnPrev.Add_Click({ Invoke-Safely { Step-Song -1 } })
+    $ui.BtnNext.Add_Click({ Invoke-Safely { Step-Song 1 } })
     $ui.SldPos.Add_PreviewMouseLeftButtonDown({ $script:Dragging = $true })
     # Volume: remembered between starts; the speaker button turns the sound off and back on.
     $ui.SldVolume.Value = $script:Settings.Volume

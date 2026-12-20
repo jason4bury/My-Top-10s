@@ -118,8 +118,22 @@ $script:Window.Add_ContentRendered({
                             Test-Check 'Playing' ($script:Player.Position.TotalSeconds -gt 0.3) "$($script:Player.Position.TotalSeconds) s, $($ui.TxtNowInfo.Text)"
                             Save-TestShot 'test-playing.png'
                             Start-QueueItem ($script:QueuePos + 1)
+                            $ui.BtnNext.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            $ui.BtnPrev.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            Test-Check 'Countdown: Next then Previous' ($script:Queue[$script:QueuePos].Number -eq 7 -and $ui.BtnPrev.IsEnabled -and $ui.BtnNext.IsEnabled) "$($script:Queue[$script:QueuePos].Number)"
                             Test-Check 'Next goes up the list' ($script:Queue[$script:QueuePos].Number -lt $s.Number) "$($script:Queue[$script:QueuePos].Number)"
                             Stop-Player
+                            $ui.LstSongs.SelectedIndex = -1
+                            $ui.BtnNext.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            Test-Check 'Next with nothing playing starts number 1' ($script:Queue -and $script:Queue[$script:QueuePos].Number -eq 1) "$($ui.TxtNowInfo.Text)"
+                            Start-Queue 'One' $script:Current.Songs[2]
+                            $ui.BtnNext.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            Test-Check 'Next after one song plays the one below' ($script:Queue[$script:QueuePos].Number -eq 4) "$($script:Queue[$script:QueuePos].Number)"
+                            $ui.BtnPrev.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            $ui.BtnPrev.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            Test-Check 'Previous plays the one above' ($script:Queue[$script:QueuePos].Number -eq 2) "$($script:Queue[$script:QueuePos].Number)"
+                            Stop-Player
+                            Test-Check 'Previous and Next ready with nothing playing' ($ui.BtnPrev.IsEnabled -and $ui.BtnNext.IsEnabled)
                             $pl = Join-Path $script:DataDir 'test playlist.m3u8'
                             Export-Playlist 'Countdown' $pl
                             $lines = @(Get-Content -LiteralPath $pl -Encoding UTF8)
