@@ -719,6 +719,7 @@ function Get-AppSetting {
         Look        = 'System'    # Light, Dark or System (the same as Windows)
         MusicFolder = ''          # where Find my songs looks; empty until you pick one
         AutoLink    = $true       # link missing songs to files in the music folder by themselves
+        Volume      = 80          # the player's volume, 0 to 100
         LastList    = ''          # the list that was open
         PlaylistDir = ''          # where the last playlist was saved
         Window      = ''          # where the window was last: left,top,width,height,maximised
@@ -728,7 +729,9 @@ function Get-AppSetting {
             $j = Get-Content -LiteralPath $script:SettingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
             foreach ($p in $j.PSObject.Properties) {
                 if (-not $s.Contains($p.Name)) { continue }
-                if ($p.Name -eq 'AutoLink') { $s[$p.Name] = [bool]$p.Value } else { $s[$p.Name] = [string]$p.Value }
+                if ($p.Name -eq 'AutoLink') { $s[$p.Name] = [bool]$p.Value }
+                elseif ($p.Name -eq 'Volume') { try { $s[$p.Name] = [Math]::Max(0, [Math]::Min(100, [int]$p.Value)) } catch { Write-Verbose 'bad number' } }
+                else { $s[$p.Name] = [string]$p.Value }
             }
         } catch { Write-AppLog "settings.json couldn't be read: $($_.Exception.Message)" }
     }
@@ -1216,7 +1219,7 @@ Click a song, then use the buttons under the list: Move up and Move down, Edit, 
 
 PLAYING
 The play button on each song plays just that song. Play plays the list from number 1 to number 10. Countdown plays it from number 10 down to number 1, like a chart show, with the number showing in the player. Songs with no file are skipped.
-The player at the bottom shows what's playing, with Previous, Play/Pause, Stop and Next, and a bar you can drag to move through the song. Space plays or pauses when you aren't typing in a box.
+The player at the bottom shows what's playing, with Previous, Play/Pause, Stop and Next, and a bar you can drag to move through the song. The volume slider beside them sets how loud it plays (it's remembered for next time); the speaker button turns the sound off and back on. Space plays or pauses when you aren't typing in a box.
 Songs are played by Windows itself, so anything Windows can play works: MP3, M4A, WMA, WAV, FLAC and AAC.
 
 FIND MY SONGS
@@ -2378,6 +2381,11 @@ STYLES
                   <TextBlock x:Name="TxtNowNumber" Text="&#xE8D6;" FontFamily="Segoe UI" FontSize="24" FontWeight="Bold" Foreground="{AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0" ToolTip="Volume">
+                    <Button x:Name="BtnMute" Style="{StaticResource Round}" Content="&#xE767;" Width="34" Height="34" FontSize="14" Margin="0,0,4,0" ToolTip="Sound off / on"/>
+                    <Slider x:Name="SldVolume" Width="130" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtVolume" Width="40" Margin="8,0,0,0" Foreground="{Soft}" FontSize="12.5" VerticalAlignment="Center"/>
+                  </StackPanel>
                   <Button x:Name="BtnPrev" Style="{StaticResource Round}" Content="&#xE892;" ToolTip="Previous song"/>
                   <Button x:Name="BtnPlayPause" Style="{StaticResource BigRound}" Content="&#xE768;" ToolTip="Play / pause (Space)"/>
                   <Button x:Name="BtnStop" Style="{StaticResource Round}" Content="&#xE71A;" ToolTip="Stop"/>
@@ -2783,6 +2791,7 @@ function Start-QueueItem([int]$Pos) {
     $script:QueuePos = $Pos
     $s = $script:Queue[$Pos]
     $script:Player.Open((New-Object Uri ([IO.Path]::GetFullPath($s.Path))))
+    $script:Player.Volume = $ui.SldVolume.Value / 100
     $script:Player.Play()
     $script:Paused = $false
     $s.Playing = $true
@@ -3060,7 +3069,7 @@ try {
                    'MnuListPlay', 'MnuListCountdown', 'MnuListEdit', 'MnuListDelete',
                    'PanelList', 'BtnEditList', 'BtnDeleteList', 'TxtListCat', 'TxtListName', 'TxtListInfo',
                    'BtnAddSong', 'BtnPlay', 'BtnCountdown', 'BtnPlaylist', 'MnuPlaylistTop', 'MnuPlaylistCountdown', 'BtnPicture', 'BtnPrint',
-                   'BoxNowNumber', 'TxtNowNumber', 'BtnPrev', 'BtnPlayPause', 'BtnStop', 'BtnNext', 'TxtNowTitle', 'TxtNowInfo', 'TxtTime', 'SldPos',
+                   'BoxNowNumber', 'TxtNowNumber', 'BtnMute', 'SldVolume', 'TxtVolume', 'BtnPrev', 'BtnPlayPause', 'BtnStop', 'BtnNext', 'TxtNowTitle', 'TxtNowInfo', 'TxtTime', 'SldPos',
                    'BtnUp', 'BtnDown', 'BtnEditSong', 'BtnFindSong', 'BtnRemoveSong',
                    'LstSongs', 'MnuSongPlay', 'MnuSongEdit', 'MnuSongFind', 'MnuSongFolder', 'MnuSongUp', 'MnuSongDown', 'MnuSongRemove',
                    'PanelNoSongs', 'PanelNoList', 'ImgBig', 'TxtNoList') {
@@ -3232,6 +3241,21 @@ try {
     $ui.BtnPrev.Add_Click({ Invoke-Safely { if ($script:Queue) { Start-QueueItem ([Math]::Max(0, $script:QueuePos - 1)) } } })
     $ui.BtnNext.Add_Click({ Invoke-Safely { if ($script:Queue) { Start-QueueItem ($script:QueuePos + 1) } } })
     $ui.SldPos.Add_PreviewMouseLeftButtonDown({ $script:Dragging = $true })
+    # Volume: remembered between starts; the speaker button turns the sound off and back on.
+    $ui.SldVolume.Value = $script:Settings.Volume
+    $setVolume = {
+        $v = [int][Math]::Round($ui.SldVolume.Value)
+        $script:Player.Volume = $v / 100
+        $ui.TxtVolume.Text = "$v%"
+        $ui.BtnMute.Content = if ($v -eq 0) { [string][char]0xE74F } elseif ($v -lt 34) { [string][char]0xE993 } elseif ($v -lt 67) { [string][char]0xE994 } else { [string][char]0xE995 }
+        $script:Settings.Volume = $v
+    }
+    & $setVolume
+    $ui.SldVolume.Add_ValueChanged($setVolume)
+    $ui.BtnMute.Add_Click({
+            if ($ui.SldVolume.Value -gt 0) { $script:VolumeBefore = $ui.SldVolume.Value; $ui.SldVolume.Value = 0 }
+            else { $ui.SldVolume.Value = if ($script:VolumeBefore -gt 0) { $script:VolumeBefore } else { 80 } }
+        })
     $ui.SldPos.Add_PreviewMouseLeftButtonUp({
             $script:Dragging = $false
             if ($script:Queue) { $script:Player.Position = [TimeSpan]::FromSeconds($ui.SldPos.Value) }

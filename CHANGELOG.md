@@ -13,7 +13,7 @@ First release.
 - Top ten song lists grouped by categories you make up, with a search box (lists, categories and songs) and a Clear button, Categories... to add, rename and remove them, and Rename / category and Delete list (asks first).
 - Songs numbered 1 to 10 with title, artist, music file and an optional note; No file linked and File not found marked on each song, and the number of songs not found in all lists in the status bar.
 - Drag to reorder, Move up / Move down (Ctrl+Up / Ctrl+Down), Edit (double-click), Find file, Remove (asks first; files are never touched).
-- Play a song, Play the list from number 1, or Countdown from 10 to 1, with Windows' own player: previous, play/pause, stop, next, position bar and a now-playing line with the song's number.
+- Play a song, Play the list from number 1, or Countdown from 10 to 1, with Windows' own player: previous, play/pause, stop, next, position bar, a volume slider (remembered between starts, with a speaker button to turn the sound off and on) and a now-playing line with the song's number.
 - Find my songs: the music folder chosen in Settings is read in the background into a cached index (titles and artists from MP3 ID3 and FLAC tags, else file and folder names); search as you type; missing songs linked by themselves when the title and artist match (can be turned off); Read my music again.
 - Make playlist (.m3u8 or .m3u, number 1 first or countdown), Save as picture (emerald PNG), Print.
 - Import lists... from .txt, Word .docx, .csv (with Title/Artist/Note/List/Category/No headings, or plain artist,title) and .m3u/.m3u8, with a preview, Artist - Title or Title - Artist, a category and linking to your music.

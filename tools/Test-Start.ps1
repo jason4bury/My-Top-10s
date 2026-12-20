@@ -108,6 +108,13 @@ $script:Window.Add_ContentRendered({
                         66 {
                             $s = $script:Queue[$script:QueuePos]
                             Test-Check 'Countdown starts at the bottom' ($script:QueueMode -eq 'Countdown' -and $s.Number -eq 8) "number $($s.Number) ($($s.Title))"
+                            $ui.SldVolume.Value = 35
+                            Test-Check 'Volume slider' ([Math]::Abs($script:Player.Volume - 0.35) -lt 0.01 -and $ui.TxtVolume.Text -eq '35%' -and $script:Settings.Volume -eq 35) "player $($script:Player.Volume), $($ui.TxtVolume.Text)"
+                            $ui.BtnMute.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            Test-Check 'Speaker button turns the sound off' ($script:Player.Volume -eq 0) "$($script:Player.Volume)"
+                            $ui.BtnMute.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+                            Test-Check 'and back on' ([Math]::Abs($script:Player.Volume - 0.35) -lt 0.01) "$($script:Player.Volume)"
+                            $ui.SldVolume.Value = 80
                             Test-Check 'Playing' ($script:Player.Position.TotalSeconds -gt 0.3) "$($script:Player.Position.TotalSeconds) s, $($ui.TxtNowInfo.Text)"
                             Save-TestShot 'test-playing.png'
                             Start-QueueItem ($script:QueuePos + 1)
