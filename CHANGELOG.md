@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.01] - 2026-12-25
+
+### Changed
+- **Help** now names every button: Browse for a file..., and the right-click Find file in my music... and Remove from this list...
+
 ## [1.00] - 2026-12-19
 First release.
 

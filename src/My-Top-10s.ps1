@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "My Top 10s v<version>".
 $script:AppName     = 'My Top 10s'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for keeping top ten song lists linked to your music files'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/My-Top-10s'
@@ -1216,6 +1216,7 @@ A list holds ten songs at most, numbered 1 to 10. Add song asks for the title, t
 The music file: Browse... picks a file anywhere; Find in my music... looks for it in your music folder (see Find my songs below). Pick a file first and the title and artist are filled in from it.
 Songs whose file isn't linked yet say No file linked; songs whose file has gone (moved, renamed, or on a drive that isn't connected) say File not found. The status bar at the bottom counts the songs not found in all your lists.
 Click a song, then use the buttons under the list: Move up and Move down, Edit, Find file, and Remove (asks first; the file is never touched). Double-click a song to edit it. You can also drag a song up or down to a new place, or use Ctrl+Up and Ctrl+Down.
+Right-click a song for the same choices: Find file in my music... finds its file in your music folder, and Remove from this list... takes it out of the list (asks first; the file is never touched).
 
 PLAYING
 The play button on each song plays just that song. Play plays the list from number 1 to number 10. Countdown plays it from number 10 down to number 1, like a chart show, with the number showing in the player. Songs with no file are skipped.
@@ -1224,7 +1225,7 @@ Songs are played by Windows itself, so anything Windows can play works: MP3, M4A
 
 FIND MY SONGS
 Pick your music folder in Settings. My Top 10s reads it once in the background (every folder inside it too) and keeps what it found, so later searches are instant. It reads each song's title and artist from its tags (MP3 and FLAC), or from its file name such as "Artist - Title.mp3", or from Artist\Album\ folders.
-Find file (or Find in my music... when adding a song) opens a search: type any words from the title or artist, and the best matches come first. Use this file links it.
+Find file (or Find in my music... when adding a song) opens a search: type any words from the title or artist, and the best matches come first. Use this file links it. If the search can't find it, Browse for a file... lets you pick the file yourself.
 Missing songs are linked by themselves: when a song has no file, or its file has gone, and your music folder has a song with the same title by the same artist, it's linked (you can turn this off in Settings). Read my music again in Settings, or in the search, reads the folder afresh after you've added music.
 
 MAKE A PLAYLIST
