@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "My Top 10s v<version>".
 $script:AppName     = 'My Top 10s'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for keeping top ten song lists linked to your music files'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/My-Top-10s'
@@ -287,7 +287,7 @@ namespace MyTop10s {
         public void Check() {
             if (path.Length == 0) { State = "nofile"; return; }
             bool ok = false;
-            try { ok = File.Exists(path); } catch (Exception) { }
+            try { ok = File.Exists(path); } catch (Exception) { /* deliberate: a path Windows cannot check counts as missing */ }
             State = ok ? "ok" : "missing";
         }
     }
@@ -350,7 +350,7 @@ namespace MyTop10s {
                         ReadFlac(fs, ref title, ref artist);
                     }
                 }
-            } catch (Exception) { }
+            } catch (Exception) { /* deliberate: no readable tags; the file name fills in */ }
             return new string[] { Clean(title), Clean(artist) };
         }
 
@@ -529,7 +529,7 @@ namespace MyTop10s {
                 try {
                     DirectoryInfo album = Directory.GetParent(path);
                     if (album != null && album.Parent != null && album.Parent.Parent != null) artist = album.Parent.Name;
-                } catch (Exception) { }
+                } catch (Exception) { /* deliberate: no artist from the folders; the title stands alone */ }
             }
             return new string[] { title, artist };
         }
@@ -540,7 +540,7 @@ namespace MyTop10s {
             t.Title = title ?? ""; t.Artist = artist ?? "";
             if (t.Title.Length == 0) { string[] g = Guess(path); t.Title = g[0]; if (t.Artist.Length == 0) t.Artist = g[1]; }
             string folder = "";
-            try { folder = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path)); } catch (Exception) { }
+            try { folder = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path)); } catch (Exception) { /* deliberate: an odd path just has no folder name */ }
             t.Folder = folder;
             t.TitleKey = Core(t.Title);
             t.ArtistKey = Core(t.Artist);
@@ -601,13 +601,13 @@ namespace MyTop10s {
                             if (!IsAudio(f)) continue;
                             FileInfo fi = new FileInfo(f);
                             long size = 0, ticks = 0;
-                            try { size = fi.Length; ticks = fi.LastWriteTimeUtc.Ticks; } catch (Exception) { }
+                            try { size = fi.Length; ticks = fi.LastWriteTimeUtc.Ticks; } catch (Exception) { /* deliberate: no size or date, so its tags are simply read again */ }
                             Track had;
                             if (old.TryGetValue(f, out had) && had.Size == size && had.Ticks == ticks) list.Add(had);
                             else { string[] tag = Tags.Read(f); list.Add(Make(f, size, ticks, tag[0], tag[1])); }
                             job.Found = list.Count;
                         }
-                    } catch (Exception) { }
+                    } catch (Exception) { /* deliberate: a folder we may not open is skipped */ }
                     try {
                         foreach (string sub in Directory.GetDirectories(d)) {
                             try {
@@ -617,7 +617,7 @@ namespace MyTop10s {
                             } catch (Exception) { continue; }
                             todo.Push(sub);
                         }
-                    } catch (Exception) { }
+                    } catch (Exception) { /* deliberate: a folder we may not open is skipped */ }
                 }
                 list.Sort(delegate (Track a, Track b) {
                     int c = string.Compare(a.Artist, b.Artist, StringComparison.CurrentCultureIgnoreCase);
@@ -786,7 +786,7 @@ function Test-DarkLook {
         'Light' { return $false }
         default {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # deliberate: the Windows light/dark setting cannot be read, so the light look
         }
     }
 }
@@ -1521,7 +1521,7 @@ function Read-ImportFile {
             $text = if ($bytes.Length -ge 2 -and (($bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) -or ($bytes[0] -eq 0xFE -and $bytes[1] -eq 0xFF))) { [IO.File]::ReadAllText($Path) }
                     else {
                         try { (New-Object Text.UTF8Encoding $false, $true).GetString($bytes).TrimStart([char]0xFEFF) }
-                        catch { [Text.Encoding]::Default.GetString($bytes) }
+                        catch { [Text.Encoding]::Default.GetString($bytes) }  # deliberate: not UTF-8, so read it as the Windows code page instead
                     }
             return @(Split-ImportText ($text -split "`r?`n") $name $TitleFirst)
         }
