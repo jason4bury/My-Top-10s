@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "My Top 10s v<version>".
 $script:AppName     = 'My Top 10s'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for keeping top ten song lists linked to your music files'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/My-Top-10s'
@@ -1203,84 +1203,151 @@ function Show-About {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 My Top 10s keeps lists of your ten favourite songs: your top 10 TV themes, 80s songs, chill-out tracks, or anything else you like. Each song is linked to its music file, so you can play a list, count it down from 10 to 1, make a playlist from it, print it, or save it as a picture to share.
+## Your lists
+The lists are on the left, grouped by category. Click one to open it on the right.
+- Type in the box above them to find a list by its name, its category or any song in it; Clear (or Esc) empties the box.
+- New list makes a list: give it a name and a category (type a new one, or click one you already have).
+- Rename / category changes them later, and Delete list deletes the list after asking (your music files are never touched).
+- Categories... lists your categories: add one, rename one (its lists move with it) or remove one (its lists move to Other).
 
-YOUR LISTS
-The lists are on the left, grouped by category. Click one to open it on the right. Type in the box above them to find a list by its name, its category or any song in it; Clear (or Esc) empties the box.
-New list makes a list: give it a name and a category (type a new one, or click one you already have). Rename / category changes them later, and Delete list deletes the list after asking (your music files are never touched).
-Categories... lists your categories: add one, rename one (its lists move with it) or remove one (its lists move to Other).
-
-SONGS IN A LIST
+=== Songs
+## Adding a song
 A list holds ten songs at most, numbered 1 to 10. Add song asks for the title, the artist, the music file and a note if you want one (why it's in your top 10, where you first heard it ...).
-The music file: Browse... picks a file anywhere; Find in my music... looks for it in your music folder (see Find my songs below). Pick a file first and the title and artist are filled in from it.
+- The music file: Browse... picks a file anywhere; Find in my music... looks for it in your music folder (see Find my songs).
+- Pick a file first and the title and artist are filled in from it.
+## Missing files
 Songs whose file isn't linked yet say No file linked; songs whose file has gone (moved, renamed, or on a drive that isn't connected) say File not found. The status bar at the bottom counts the songs not found in all your lists.
-Click a song, then use the buttons under the list: Move up and Move down, Edit, Find file, and Remove (asks first; the file is never touched). Double-click a song to edit it. You can also drag a song up or down to a new place, or use Ctrl+Up and Ctrl+Down.
-Right-click a song for the same choices: Find file in my music... finds its file in your music folder, and Remove from this list... takes it out of the list (asks first; the file is never touched).
+## Changing the order
+- Click a song, then use the buttons under the list: Move up and Move down, Edit, Find file, and Remove (asks first; the file is never touched).
+- Double-click a song to edit it.
+- You can also drag a song up or down to a new place, or use Ctrl+Up and Ctrl+Down.
+- Right-click a song for the same choices: Find file in my music... finds its file in your music folder, and Remove from this list... takes it out of the list (asks first; the file is never touched).
+## Find my songs
+Pick your music folder in Settings. My Top 10s reads it once in the background (every folder inside it too) and keeps what it found, so later searches are instant. It reads each song's title and artist from its tags (MP3 and FLAC), or from its file name such as "Artist - Title.mp3", or from Artist\Album\ folders.
+- Find file (or Find in my music... when adding a song) opens a search: type any words from the title or artist, and the best matches come first. Use this file links it.
+- If the search can't find it, Browse for a file... lets you pick the file yourself.
+- Missing songs are linked by themselves: when a song has no file, or its file has gone, and your music folder has a song with the same title by the same artist, it's linked (you can turn this off in Settings).
+- Read my music again in Settings, or in the search, reads the folder afresh after you've added music.
 
-PLAYING
-The play button on each song plays just that song. Play plays the list from number 1 to number 10. Countdown plays it from number 10 down to number 1, like a chart show, with the number showing in the player. Songs with no file are skipped.
-The player at the bottom shows what's playing, with Previous, Play/Pause, Stop and Next (after a single song, they play the song above or below it; with nothing playing, Next starts the list), and a bar you can drag to move through the song. The volume slider beside them sets how loud it plays (it's remembered for next time); the speaker button turns the sound off and back on. Space plays or pauses when you aren't typing in a box.
+=== Playing
+## Playing a list
+- The play button on each song plays just that song.
+- Play plays the list from number 1 to number 10.
+- Countdown plays it from number 10 down to number 1, like a chart show, with the number showing in the player.
+- Songs with no file are skipped.
+## The player
+The player at the bottom shows what's playing, with Previous, Play/Pause, Stop and Next (after a single song, they play the song above or below it; with nothing playing, Next starts the list), and a bar you can drag to move through the song.
+- The volume slider beside them sets how loud it plays (it's remembered for next time); the speaker button turns the sound off and back on.
+- Space plays or pauses when you aren't typing in a box.
 Songs are played by Windows itself, so anything Windows can play works: MP3, M4A, WMA, WAV, FLAC and AAC.
 
-FIND MY SONGS
-Pick your music folder in Settings. My Top 10s reads it once in the background (every folder inside it too) and keeps what it found, so later searches are instant. It reads each song's title and artist from its tags (MP3 and FLAC), or from its file name such as "Artist - Title.mp3", or from Artist\Album\ folders.
-Find file (or Find in my music... when adding a song) opens a search: type any words from the title or artist, and the best matches come first. Use this file links it. If the search can't find it, Browse for a file... lets you pick the file yourself.
-Missing songs are linked by themselves: when a song has no file, or its file has gone, and your music folder has a song with the same title by the same artist, it's linked (you can turn this off in Settings). Read my music again in Settings, or in the search, reads the folder afresh after you've added music.
-
-MAKE A PLAYLIST
+=== Sharing
+## Make a playlist
 Make playlist saves the list as a playlist that music players can open: choose Number 1 first or Countdown (10 to 1), then where to save it. .m3u8 (the default) suits most players and keeps any letters; .m3u is for older players. Songs with no file are left out.
-
-PRINT AND SAVE AS PICTURE
-Print prints the list (numbers, titles, artists and notes) on the printer you choose.
-Save as picture saves the list as a PNG picture in emerald green, ready to send to friends or put on social media.
-
-IMPORT OLD LISTS
+## Print and save as picture
+- Print prints the list (numbers, titles, artists and notes) on the printer you choose.
+- Save as picture saves the list as a PNG picture in emerald green, ready to send to friends or put on social media.
+## Import old lists
 Import lists... reads lists you already have:
-  Text files (.txt) and Word documents (.docx): one song per line, such as "Artist - Title", "1. Artist - Title" or "Title by Artist". A line on its own above a run of songs, such as "My top 10 TV themes", starts a new list with that name, so one file can hold many lists.
-  Spreadsheets saved as .csv: with headings such as Title, Artist, Note, List and Category, or just two columns: artist, title.
-  Playlists (.m3u and .m3u8): every song, with its file already linked.
+- Text files (.txt) and Word documents (.docx): one song per line, such as "Artist - Title", "1. Artist - Title" or "Title by Artist". A line on its own above a run of songs, such as "My top 10 TV themes", starts a new list with that name, so one file can hold many lists.
+- Spreadsheets saved as .csv: with headings such as Title, Artist, Note, List and Category, or just two columns: artist, title.
+- Playlists (.m3u and .m3u8): every song, with its file already linked.
 Before anything is added you see the lists found: untick any you don't want, choose whether lines are "Artist - Title" or "Title - Artist", and pick the category. A list longer than ten songs keeps its first ten.
 
-KEYBOARD
-F1: this Help. Space: play or pause. Ctrl+Up and Ctrl+Down: move the chosen song. Delete: remove the chosen song (asks first). Esc in a search box: clear it.
-
-SETTINGS
-Settings has your music folder (Browse picks it; Open shows it; Clear empties the box), how much of your music has been read with Read my music again, whether missing songs are linked by themselves, and the look: Light, Dark or the same as Windows (the start setting), used from the next start. Settings stays open after Save; Close shuts it.
-
-WHERE YOUR LISTS ARE KEPT
+=== More
+## Keyboard
+- F1: this Help.
+- Space: play or pause.
+- Ctrl+Up and Ctrl+Down: move the chosen song.
+- Delete: remove the chosen song (asks first).
+- Esc in a search box: clear it.
+## Settings
+- Your music folder (Browse picks it; Open shows it; Clear empties the box).
+- How much of your music has been read, with Read my music again.
+- Whether missing songs are linked by themselves.
+- The look: Light, Dark or the same as Windows (the start setting), used from the next start.
+- Settings stays open after Save; Close shuts it.
+## Where your lists are kept
 Your lists and settings are kept on this PC in %APPDATA%\My Top 10s (lists.json and settings.json). Each time the lists are saved, the copy before is kept as lists.previous.json. The music index is in %LOCALAPPDATA%\My Top 10s: it's only a cache, and is made again if you delete it. About shows the full paths. My Top 10s doesn't use the internet.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="900" Height="820" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $hostPanel = $w.FindName('HelpHost')
-    $tb = $null
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        $isHead = $line -cmatch '^[A-Z][A-Z0-9 ,:?'']+$'
-        if ($isHead -or -not $tb) {
-            $tb = New-Object Windows.Controls.TextBlock
-            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 21; $tb.Margin = '0,0,0,8'
-            [void]$hostPanel.Children.Add($tb)
-        } elseif ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($isHead) { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
